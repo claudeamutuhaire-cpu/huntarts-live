@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><title>Dashboard — HuntArts</title><%- include('partials/head') %></head>
+<body>
+<%- include('partials/topbar') %>
+<div class="section">
+  <%
+    const hour = new Date().getHours();
+    const greetTime = hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+  %>
+  <div class="section-head">
+    <div>
+      <div class="eyebrow"><%= greetTime %></div>
+      <h2><%= user.name.split(' ')[0] %>'s Dashboard</h2>
+      <div class="section-sub">Your tracked performance across every subject.</div>
+    </div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-box"><div class="num"><%= overallPct %>%</div><div class="lbl">Overall progress</div></div>
+    <div class="stat-box"><div class="num"><%= doneTopics %></div><div class="lbl">Topics studied</div></div>
+    <div class="stat-box"><div class="num"><%= submissions.length %></div><div class="lbl">Assignments submitted</div></div>
+  </div>
+
+  <div class="section-head"><h2 style="font-size:18px;">Assignments</h2></div>
+  <div>
+    <% if (assignments.length === 0) { %>
+      <div class="empty-state">No assignments posted yet.</div>
+    <% } %>
+    <% assignments.forEach(a => { %>
+      <% const submitted = submissions.includes(a.id); %>
+      <div class="assign-card">
+        <div class="assign-info">
+          <b><%= a.title %></b>
+          <span><%= a.subject_name %> · Due <%= new Date(a.due_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) %></span>
+        </div>
+        <% if (submitted) { %>
+          <span class="status-tag done">Submitted</span>
+        <% } else { %>
+          <form method="POST" action="/assignment/<%= a.id %>/submit">
+            <button type="submit" class="pill-btn">Mark submitted</button>
+          </form>
+        <% } %>
+      </div>
+    <% }) %>
+  </div>
+
+  <div class="section-head" style="margin-top:32px;"><h2 style="font-size:18px;">Subject progress</h2></div>
+  <div class="subject-grid">
+    <% subjects.forEach(s => {
+      const done = (progressBySubject[s.id] || []).length;
+      const pct = s.topics.length ? Math.round((done/s.topics.length)*100) : 0;
+      const grade = pct>=70?'A':pct>=40?'B':pct>0?'C':'—';
+    %>
+      <a class="subject-card" href="/subject/<%= s.id %>">
+        <div class="subject-top">
+          <span class="subject-code"><%= s.code %></span>
+          <span class="grade-seal <%= pct>0?'active':'' %>"><%= grade %></span>
+        </div>
+        <h3><%= s.name %></h3>
+        <div class="subject-meta"><%= s.type %> · <%= s.topics.length %> topics</div>
+        <div class="progress-track"><div class="progress-fill" style="width:<%= pct %>%"></div></div>
+      </a>
+    <% }) %>
+  </div>
+</div>
+<%- include('partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><title>Admin — HuntArts</title><%- include('partials/head') %></head>
+<body>
+<%- include('partials/topbar') %>
+<div class="admin-layout">
+  <div class="admin-side">
+    <a href="/admin" class="<%= tab==='post'?'active':'' %>">Post content</a>
+    <a href="/admin/assign" class="<%= tab==='assign'?'active':'' %>">Assignments</a>
+    <a href="/admin/students" class="<%= tab==='students'?'active':'' %>">Students</a>
+    <a href="/admin/feed" class="<%= tab==='feed'?'active':'' %>">Manage feed</a>
+  </div>
+
+  <div class="admin-main">
+    <% if (tab === 'post') { %>
+      <div class="eyebrow">Admin</div>
+      <h2>Post content</h2>
+      <div class="small-note">Post feeds, videos, text or files. Appears instantly on the subject page and homepage.</div>
+      <form method="POST" action="/admin/post" class="form-grid">
+        <div class="field"><label>Subject</label>
+          <select name="subjectId">
+            <% subjects.forEach(s => { %><option value="<%= s.id %>"><%= s.name %></option><% }) %>
+          </select>
+        </div>
+        <div class="field"><label>Content type</label>
+          <select name="type">
+            <option>Text</option><option>Note</option><option>Video</option><option>File</option>
+          </select>
+        </div>
+        <div class="field"><label>Title</label><input name="title" placeholder="e.g. Titration technique walkthrough" required></div>
+        <div class="field"><label>Body / description</label><textarea name="body" rows="4" placeholder="Write the content, or describe the attached video/file…" required></textarea></div>
+        <div class="field">
+          <label>Media URL (optional — video or file link)</label>
+          <input name="mediaUrl" placeholder="https://…">
+          <div class="small-note">Paste a hosted video/file URL (YouTube, Google Drive share link, etc).</div>
+        </div>
+        <button type="submit" class="btn btn-gold">Publish to feed</button>
+      </form>
+
+    <% } else if (tab === 'assign') { %>
+      <div class="eyebrow">Admin</div>
+      <h2>Assignments</h2>
+      <div class="small-note">Post an assignment. Students see it on their dashboard and subject page.</div>
+      <form method="POST" action="/admin/assignment" class="form-grid">
+        <div class="field"><label>Subject</label>
+          <select name="subjectId">
+            <% subjects.forEach(s => { %><option value="<%= s.id %>"><%= s.name %></option><% }) %>
+          </select>
+        </div>
+        <div class="field"><label>Title</label><input name="title" placeholder="e.g. Past-paper set: Waves & Optics" required></div>
+        <div class="field"><label>Due in (days)</label><input name="days" type="number" value="7" min="1"></div>
+        <button type="submit" class="btn btn-gold">Post assignment</button>
+      </form>
+      <div class="admin-list">
+        <% if (!data || data.length===0) { %><div class="empty-state">No assignments yet.</div><% } %>
+        <% (data||[]).forEach(a => { %>
+          <div class="admin-list-item">
+            <span><%= a.title %> — <%= a.subject_name %> · due <%= new Date(a.due_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) %></span>
+            <form method="POST" action="/admin/assignment/<%= a.id %>/delete"><button type="submit" class="del">Remove</button></form>
+          </div>
+        <% }) %>
+      </div>
+
+    <% } else if (tab === 'students') { %>
+      <div class="eyebrow">Admin</div>
+      <h2>Students</h2>
+      <div class="small-note">Everyone recognised on HuntArts, by their history on the site.</div>
+      <div class="admin-list">
+        <% if (!data || data.length===0) { %><div class="empty-state">No students yet.</div><% } %>
+        <% (data||[]).forEach(u => { %>
+          <div class="admin-list-item">
+            <span><b><%= u.name %></b> — <%= u.email %> · joined <%= new Date(u.joined_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) %> · <%= u.visits %> visits</span>
+          </div>
+        <% }) %>
+      </div>
+
+    <% } else if (tab === 'feed') { %>
+      <div class="eyebrow">Admin</div>
+      <h2>Manage feed</h2>
+      <div class="admin-list">
+        <% if (!data || data.length===0) { %><div class="empty-state">No posts yet.</div><% } %>
+        <% (data||[]).forEach(f => { %>
+          <div class="admin-list-item">
+            <span>[<%= f.type %>] <%= f.title %> — <%= f.subject_name %></span>
+            <form method="POST" action="/admin/feed/<%= f.id %>/delete"><button type="submit" class="del">Remove</button></form>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</div>
+</body>
+</html>

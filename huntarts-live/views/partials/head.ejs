@@ -1,0 +1,20 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="/style.css">
+<script>
+let searchTimer;
+function liveSearch(val){
+  clearTimeout(searchTimer);
+  const box = document.getElementById('searchResults');
+  if(!box) return;
+  if(val.trim().length < 2){ box.innerHTML=''; return; }
+  searchTimer = setTimeout(async ()=>{
+    const res = await fetch('/api/search?q='+encodeURIComponent(val));
+    const results = await res.json();
+    if(results.length===0){ box.innerHTML = '<div class="search-results"><div class="search-result">No matches. Try a subject name or topic.</div></div>'; return; }
+    box.innerHTML = '<div class="search-results">' + results.map(r=>
+      `<a class="search-result" href="${r.url}"><b>${r.label}</b><div class="sr-sub">${r.sub}</div></a>`
+    ).join('') + '</div>';
+  }, 200);
+}
+</script>

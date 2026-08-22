@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><title>Subjects — HuntArts</title><%- include('partials/head') %></head>
+<body>
+<%- include('partials/topbar') %>
+<div class="section">
+  <div class="section-head">
+    <div><div class="eyebrow">All Subjects</div><h2>UACE Subjects</h2></div>
+  </div>
+  <div class="subject-grid">
+    <% subjects.forEach(s => { %>
+      <a class="subject-card" href="/subject/<%= s.id %>">
+        <div class="subject-top">
+          <span class="subject-code"><%= s.code %></span>
+          <span class="grade-seal">—</span>
+        </div>
+        <h3><%= s.name %></h3>
+        <div class="subject-meta"><%= s.type %> · <%= s.topics.length %> topics</div>
+        <div class="progress-track"><div class="progress-fill" style="width:0%"></div></div>
+      </a>
+    <% }) %>
+  </div>
+</div>
+<%- include('partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<div class="topbar">
+  <a class="brand" href="/">
+    <div class="brand-mark">H</div>
+    <div class="brand-text">
+      <b>HuntArts</b>
+      <span>create for me one</span>
+    </div>
+  </a>
+  <div class="topbar-right">
+    <% if (user) { %>
+      <% if (user.role === 'admin') { %>
+        <a class="pill-btn" href="/admin">Admin portal</a>
+      <% } else { %>
+        <span style="color:var(--ink-dim);font-size:13px;"><%= user.name.split(' ')[0] %></span>
+        <a class="pill-btn" href="/dashboard">Dashboard</a>
+      <% } %>
+      <a class="pill-btn" href="/logout">Log out</a>
+    <% } else { %>
+      <a class="pill-btn" href="/login">Log in</a>
+      <a class="pill-btn solid" href="/signup">Sign up</a>
+    <% } %>
+  </div>
+</div>

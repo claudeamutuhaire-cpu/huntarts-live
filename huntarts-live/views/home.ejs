@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><title>HuntArts — UACE A-Level Mastery</title><%- include('partials/head') %></head>
+<body>
+<%- include('partials/topbar') %>
+
+<div class="hero">
+  <div class="hero-eyebrow">UACE · A-Level Mastery Platform</div>
+  <h1>Every subject.<br>Every <em>tactic</em>. Tracked to your name.</h1>
+  <p>Principal &amp; Subsidiary subjects, exam-passing strategy, assignments and performance history — built for the Uganda Advanced Certificate of Education.</p>
+
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input type="text" placeholder="Search topics, subjects, tactics — e.g. 'titration', 'essay structure'…" oninput="liveSearch(this.value)">
+  </div>
+  <div id="searchResults"></div>
+
+  <div class="hero-cta" style="margin-top:24px;">
+    <% if (!user) { %>
+      <a class="btn btn-gold" href="/signup">Start tracking your progress</a>
+    <% } else { %>
+      <a class="btn btn-gold" href="/dashboard">Go to your dashboard</a>
+    <% } %>
+    <a class="btn btn-outline" href="/subjects">Browse subjects</a>
+  </div>
+  <div class="tagline">"create for me one" — HuntArts, Mbarara</div>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Curriculum</div>
+      <h2>Subjects on HuntArts</h2>
+      <div class="section-sub">Tap a subject for its topic map, tactics and your tracked progress.</div>
+    </div>
+  </div>
+  <div class="subject-grid">
+    <% subjects.slice(0,6).forEach(s => { %>
+      <a class="subject-card" href="/subject/<%= s.id %>">
+        <div class="subject-top">
+          <span class="subject-code"><%= s.code %></span>
+          <span class="grade-seal">—</span>
+        </div>
+        <h3><%= s.name %></h3>
+        <div class="subject-meta"><%= s.type %> · <%= s.topics.length %> topics</div>
+        <div class="progress-track"><div class="progress-fill" style="width:0%"></div></div>
+      </a>
+    <% }) %>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Latest</div>
+      <h2>From the feed</h2>
+      <div class="section-sub">Posted by HuntArts tutors — notes, videos, past-paper walkthroughs.</div>
+    </div>
+  </div>
+  <div class="feed-list">
+    <% if (feed.length === 0) { %>
+      <div class="empty-state">No posts yet.</div>
+    <% } %>
+    <% feed.forEach(f => { %>
+      <div class="feed-card">
+        <span class="feed-type"><%= f.type %></span>
+        <div class="feed-body">
+          <h4><%= f.title %></h4>
+          <p><%= f.body %></p>
+          <% if (f.type === 'Video' && f.media_url) { %>
+            <video class="feed-video" controls src="<%= f.media_url %>"></video>
+          <% } else if (f.type === 'File' && f.media_url) { %>
+            <div style="margin-top:8px;"><a class="link-btn" href="<%= f.media_url %>" target="_blank">↓ Open attached file</a></div>
+          <% } %>
+          <div class="feed-meta"><%= new Date(f.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) %></div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
+</body>
+</html>

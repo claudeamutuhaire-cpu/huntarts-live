@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><title><%= subject.name %> — HuntArts</title><%- include('partials/head') %></head>
+<body>
+<%- include('partials/topbar') %>
+<div class="section">
+  <%
+    const prog = subject.topics.length ? Math.round((doneTopics.length / subject.topics.length) * 100) : 0;
+    const grade = prog>=70?'A':prog>=40?'B':prog>0?'C':'—';
+  %>
+  <div class="section-head">
+    <div>
+      <div class="eyebrow"><%= subject.code %> · <%= subject.type %></div>
+      <h2><%= subject.name %></h2>
+      <div class="section-sub">Topic map, exam tactics, assignments and posted content for <%= subject.name %>.</div>
+    </div>
+    <div style="text-align:right;">
+      <div class="grade-seal <%= prog>0?'active':'' %>" style="width:44px;height:44px;font-size:16px;margin-left:auto;"><%= grade %></div>
+      <div style="font-size:11px;color:var(--ink-dim);margin-top:4px;"><%= prog %>% tracked</div>
+    </div>
+  </div>
+
+  <div class="section-head" style="margin-top:8px;"><h2 style="font-size:16px;">Topic map</h2></div>
+  <div class="tactic-list" style="margin-bottom:32px;">
+    <% subject.topics.forEach((t, i) => { %>
+      <div class="tactic-item">
+        <div class="tactic-num"><%= String(i+1).padStart(2,'0') %></div>
+        <div class="tactic-body">
+          <b><%= t %></b>
+          <% if (user) { %>
+            <% if (doneTopics.includes(i)) { %>
+              <span style="color:var(--good);">✓ Studied</span>
+            <% } else { %>
+              <form method="POST" action="/topic/<%= subject.id %>/<%= i %>/mark" style="display:inline;">
+                <button type="submit" class="link-btn" style="font-size:12px;">Mark studied</button>
+              </form>
+            <% } %>
+          <% } else { %>
+            <span><a href="/login" class="link-btn" style="font-size:12px;">Log in to track this topic</a></span>
+          <% } %>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+
+  <div class="section-head"><h2 style="font-size:16px;">Tactics of passing <%= subject.name %></h2></div>
+  <div class="tactic-list" style="margin-bottom:32px;">
+    <% subject.tactics.forEach((tc, i) => { %>
+      <div class="tactic-item">
+        <div class="tactic-num"><%= String(i+1).padStart(2,'0') %></div>
+        <div class="tactic-body"><b><%= tc.t %></b><span><%= tc.d %></span></div>
+      </div>
+    <% }) %>
+  </div>
+
+  <% if (assignments.length > 0) { %>
+    <div class="section-head"><h2 style="font-size:16px;">Assignments</h2></div>
+    <div style="margin-bottom:32px;">
+      <% assignments.forEach(a => { %>
+        <% const submitted = submittedAssignmentIds.includes(a.id); %>
+        <div class="assign-card">
+          <div class="assign-info">
+            <b><%= a.title %></b>
+            <span>Due <%= new Date(a.due_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) %></span>
+          </div>
+          <% if (submitted) { %>
+            <span class="status-tag done">Submitted</span>
+          <% } else if (user) { %>
+            <form method="POST" action="/assignment/<%= a.id %>/submit">
+              <button type="submit" class="pill-btn">Mark submitted</button>
+            </form>
+          <% } else { %>
+            <span class="status-tag pending">Pending</span>
+          <% } %>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <div class="section-head"><h2 style="font-size:16px;">Posted content</h2></div>
+  <div class="feed-list">
+    <% if (feed.length === 0) { %>
+      <div class="empty-state">Nothing posted for this subject yet.</div>
+    <% } %>
+    <% feed.forEach(f => { %>
+      <div class="feed-card">
+        <span class="feed-type"><%= f.type %></span>
+        <div class="feed-body">
+          <h4><%= f.title %></h4>
+          <p><%= f.body %></p>
+          <% if (f.type === 'Video' && f.media_url) { %>
+            <video class="feed-video" controls src="<%= f.media_url %>"></video>
+          <% } else if (f.type === 'File' && f.media_url) { %>
+            <div style="margin-top:8px;"><a class="link-btn" href="<%= f.media_url %>" target="_blank">↓ Open attached file</a></div>
+          <% } %>
+          <div class="feed-meta"><%= new Date(f.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) %></div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<%- include('partials/footer') %>
+</body>
+</html>
