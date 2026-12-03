@@ -7,6 +7,13 @@ const { hashPassword, checkPassword, signSession, verifySession, ADMIN_EMAIL } =
 
 const app = express();
 const PORT = process.env.PORT || 8080;
+const SESSION_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'lax',
+  path: '/',
+  maxAge: 12 * 60 * 60 * 1000
+};
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -104,7 +111,7 @@ app.post('/signup', async (req, res) => {
     [name, emailLower, hashPassword(password), role]
   );
   const user = result.rows[0];
-  res.cookie('session', signSession(user), { httpOnly:true, maxAge: 30*24*60*60*1000 });
+  res.cookie('session', signSession(user), SESSION_COOKIE_OPTIONS);
   res.redirect(role==='admin' ? '/admin' : '/dashboard');
 });
 
@@ -117,12 +124,12 @@ app.post('/login', async (req, res) => {
     return res.render('login', { user: req.user, error: 'Incorrect email or password.' });
   }
   await pool.query('UPDATE users SET visits = visits + 1, last_seen = NOW() WHERE id=$1', [user.id]);
-  res.cookie('session', signSession(user), { httpOnly:true, maxAge: 30*24*60*60*1000 });
+  res.cookie('session', signSession(user), SESSION_COOKIE_OPTIONS);
   res.redirect(user.role==='admin' ? '/admin' : '/dashboard');
 });
 
 app.get('/logout', (req, res) => {
-  res.clearCookie('session');
+  res.clearCookie('session', { httpOnly:true, secure: process.env.NODE_ENV === 'production', sameSite:'lax', path:'/' });
   res.redirect('/');
 });
 

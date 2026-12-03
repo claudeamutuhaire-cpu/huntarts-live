@@ -80,8 +80,8 @@ in the browser.
    | `DB_PASSWORD` | the Password shown there |
    | `DB_NAME` | the Database name shown there — copy exactly |
    | `DB_PORT` | `5432` |
-   | `JWT_SECRET` | any long random string — mash your keyboard, 30+ characters |
-   | `ADMIN_EMAIL` | `claudeamutuhaire@gmail.com` |
+   | `JWT_SECRET` | a random string of at least 32 characters; do not reuse other secrets |
+   | `ADMIN_EMAIL` | your chosen admin email address |\n   | `NODE_ENV` | `production` |
 
 5. Tap **Create Web Service**.
 
