@@ -81,7 +81,8 @@ in the browser.
    | `DB_NAME` | the Database name shown there — copy exactly |
    | `DB_PORT` | `5432` |
    | `JWT_SECRET` | a random string of at least 32 characters; do not reuse other secrets |
-   | `ADMIN_EMAIL` | your chosen admin email address |\n   | `NODE_ENV` | `production` |
+   | `ADMIN_EMAIL` | the exact email address that should receive the admin role |
+   | `NODE_ENV` | `production` |
 
 5. Tap **Create Web Service**.
 
@@ -107,8 +108,8 @@ Once the web service shows **Live**:
 ## Step 6: Go live and become admin
 
 1. Open your live URL.
-2. Tap **Sign up**, and sign up using `claudeamutuhaire@gmail.com` — this
-   account automatically becomes admin (matches `ADMIN_EMAIL` above).
+2. Tap **Sign up** and use the exact email address you configured in
+   `ADMIN_EMAIL` — that account automatically receives the admin role.
 3. You'll land in the **Admin portal** — start posting content,
    assignments, and watch students appear under "Students" as they join.
 
